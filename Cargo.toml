@@ -1,0 +1,9 @@
+[package]
+name = "axum_server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.7" # The web framework
+tokio = { version = "1", features = ["full"] } # The async runtime
+serde = { version = "1.0", features = ["derive"] } # For JSON serialization
