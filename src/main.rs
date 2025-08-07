@@ -1,5 +1,13 @@
 use axum::{routing::get, Router};
 use std::net::SocketAddr;
+use axum::Json;
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct User {
+    id: u32,
+    username: String,
+}
 
 // This is the main entry point for our application.
 // The `#[tokio::main]` attribute is a macro that transforms our `async fn main`
@@ -11,7 +19,8 @@ async fn main() {
     let app = Router::new()
         // We create a GET route for the path "/" that will be handled
         // by the `root_handler` function.
-        .route("/", get(root_handler));
+        .route("/", get(root_handler))
+        .route("/api/user", get(get_user_handler));
 
     // Define the address and port the server will listen on.
     // 127.0.0.1 is the local loopback address (localhost), and 3000 is the port.
@@ -24,6 +33,18 @@ async fn main() {
     // The server will run forever until you stop the program.
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
+}
+
+async fn get_user_handler() -> Json<User> {
+    // Create an instance of our User struct
+    let user = User {
+        id: 1337,
+        username: String::from("alice"),
+    };
+
+    // Wrap it in `Json()` to tell Axum to serialize it
+    // and set the correct `Content-Type: application/json` header.
+    Json(user)
 }
 
 // This is our handler function.
